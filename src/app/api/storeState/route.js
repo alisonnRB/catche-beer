@@ -1,7 +1,9 @@
-import { NextResponse } from 'next/server';
-import { getStoreStatus } from '../../../script/hour';
+import { NextResponse } from "next/server";
+import { getStoreStatus } from "@/lib/hours";
+
+// Sem isto o Next gera a resposta uma única vez, no build.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const isStoreOpen = getStoreStatus();
-  return NextResponse.json({ isStoreOpen });
+  return NextResponse.json({ isStoreOpen: getStoreStatus() });
 }

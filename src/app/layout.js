@@ -1,40 +1,33 @@
-import { Inter } from "next/font/google";
+import { K2D } from "next/font/google";
 import "./globals.css";
-import { CartProvider } from "@/script/cartContext";
+import { CartProvider } from "@/context/cart";
+import { AuthProvider } from "@/context/auth";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import BottomNav from "@/components/BottomNav";
 
-const inter = Inter({ subsets: ["latin"] });
+const k2d = K2D({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-k2d" });
 
 export const metadata = {
-  title: "Catche Beer - Delivery de Bebidas em SP",
-  description: "Delivery de bebidas em São Paulo - SP, o mais rápido da região. Peça rapidamente pelo nosso website com uma grande variedade de bebidas para você aproveitar o seu dia.",
-  keywords: "delivery, bebidas, São Paulo, cerveja, vinho, refrigerantes, destilados",
-  openGraph: {
-    title: "Catche Beer - Delivery de Bebidas",
-    description: "Descubra a melhor forma de receber bebidas em São Paulo com Catche Beer.",
-    url: "https://www.catchebeer.com",
-    // images: [
-    //   {
-    //     url: "https://www.catchebeer.com/og-image.jpg",
-    //     width: 800,
-    //     height: 600,
-    //     alt: "Catche Beer Logo",
-    //   },
-    // ],
-  },
+  title: { default: "Catche Beer — demo de delivery de bebidas", template: "%s · Catche Beer (demo)" },
+  description: "Projeto demonstrativo de um delivery de bebidas. Nenhum pedido é processado e nada é cobrado.",
 };
+
+export const viewport = { themeColor: "#121110" };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-br">
-      <head>
-        <meta charSet="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </head>
-      <CartProvider>
-        <body className={inter.className}>
-          {children}
-        </body>
-      </CartProvider>
+    <html lang="pt-BR" className={k2d.variable}>
+      <body>
+        <CartProvider>
+          <AuthProvider>
+            <Header />
+            <main className="pb-8">{children}</main>
+            <Footer />
+            <BottomNav />
+          </AuthProvider>
+        </CartProvider>
+      </body>
     </html>
   );
 }

@@ -1,30 +1,37 @@
-import Link from "next/link";
-import FormLogin from '@/components/formLogin';
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/auth";
+import { parsePhone } from "@/lib/phone";
+import AuthCard from "@/components/AuthCard";
+import Field from "@/components/Field";
 
 export default function Login() {
+  const { login } = useAuth();
+  const router = useRouter();
+  const [error, setError] = useState("");
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const phone = parsePhone(data.get("ddd"), data.get("phone"));
 
-    return (
-        <main className="h-[100vh] w-[100vw] bg-bg z-20 relative flex flex-col justify-center items-center">
-            <div className="flex flex-col justify-between items-center h-[90%] portrait:w-[90%]">
+    if (!phone) return setError("Informe o DDD (2 dígitos) e o número (8 ou 9 dígitos).");
+    if (!login(phone)) return setError("Telefone não cadastrado neste navegador.");
+    router.push("/cart");
+  };
 
-                <span className="flex justify-around w-full">
-                    <Link href={'/auth/login'} className="text-white font-semibold text-[1.3em]">
-                        LOGIN
-                    </Link>
-
-                    <Link href={'/auth/cadastro'} className="text-subText font-semibold text-[1.3em]">
-                        CADASTRE-SE
-                    </Link>
-                </span>
-
-                <FormLogin />
-
-                <p className=" text-white text-center">
-                    O uso de seus dados pela CATCH BEER é criptografado e seguro, usado apenas<br /> para facilitar o seu processo de compra
-                </p>
-
-            </div>
-        </main>
-    );
+  return (
+    <AuthCard active="login">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <div className="grid grid-cols-[5rem_1fr] gap-2">
+          <Field label="DDD" name="ddd" inputMode="numeric" maxLength={2} placeholder="11" />
+          <Field label="Celular" name="phone" inputMode="numeric" maxLength={10} placeholder="900000000" />
+        </div>
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <button type="submit" className="btn-primary">Entrar</button>
+      </form>
+    </AuthCard>
+  );
 }
